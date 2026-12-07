@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+
+# build and test output
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# copied from node_modules by npm install
+public/libpg-query.wasm
+
+# local env, such as a tldraw license key
+.env
+.env.*
+!.env.example
+
+# editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local only
+captures/
+PROJECT-LOG.md
+*.zip

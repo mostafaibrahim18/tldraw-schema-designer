@@ -1,0 +1,318 @@
+:root {
+  --accent: #14808a;
+}
+
+html,
+body {
+  margin: 0;
+  overscroll-behavior: none;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* SQL panel */
+.sql-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  width: 400px;
+  padding: 14px;
+  border-right: 1px solid #d9dee2;
+  background: white;
+  color: #1d2327;
+  font: 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+}
+
+.sql-panel label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sql-panel textarea {
+  flex: 1;
+  min-height: 80px;
+  padding: 10px;
+  border: 1px solid #d9dee2;
+  border-radius: 6px;
+  background: #f7f9fa;
+  color: inherit;
+  font: 12px/1.5 ui-monospace, monospace;
+  resize: none;
+  white-space: pre;
+}
+
+.sql-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sql-actions button {
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sql-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.sql-status {
+  min-height: 20px;
+  max-height: 160px;
+  overflow: auto;
+}
+
+.sql-status p {
+  margin: 0;
+}
+
+.sql-status ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.sql-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sql-warnings {
+  color: #8a5300;
+}
+
+.sql-error {
+  color: #b3261e;
+}
+
+/* Migration */
+.migration {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding-top: 10px;
+  border-top: 1px solid #d9dee2;
+}
+
+.migration h2,
+.migration p {
+  margin: 0;
+}
+
+.migration h2 {
+  font-size: 14px;
+}
+
+.migration-empty {
+  color: #5c6870;
+}
+
+.migration pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  border-radius: 6px;
+  background: #12343b;
+  color: #d8f3f0;
+  font: 12px/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+}
+
+.migration-actions {
+  display: flex;
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sql-panel {
+    width: 100%;
+    height: 55%;
+    border-right: 0;
+    border-bottom: 1px solid #d9dee2;
+  }
+}
+
+/* Table shape */
+.table-shape {
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--tl-color-panel);
+  color: var(--tl-color-text-1);
+  box-shadow: 0 0 0 1px var(--accent), 0 2px 8px rgb(0 0 0 / 0.1);
+  font: 13px/1 ui-sans-serif, system-ui, sans-serif;
+}
+
+.table-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--accent);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-top: 1px solid rgb(128 128 128 / 0.2);
+  white-space: nowrap;
+}
+
+.table-row-faded {
+  opacity: 0.3;
+}
+
+.table-keys {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  width: 40px;
+}
+
+.table-keys b {
+  padding: 3px 4px;
+  border-radius: 3px;
+  color: white;
+  font-size: 9px;
+}
+
+.key-pk {
+  background: #a86408;
+}
+
+.key-fk {
+  background: var(--accent);
+}
+
+.table-column-name {
+  flex: 1;
+  overflow: hidden;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+
+.table-column-type {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+/* Relationship line */
+.relationship-shape path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Toolbar icons */
+.toolbar-icon {
+  display: grid;
+  place-items: center;
+}
+
+.toolbar-icon path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Column editor */
+.column-editor {
+  box-sizing: border-box;
+  width: 330px;
+  max-height: 70vh;
+  margin: 8px;
+  padding: 12px;
+  overflow-y: auto;
+  border-radius: 8px;
+  background: var(--tl-color-panel);
+  color: var(--tl-color-text-1);
+  box-shadow: var(--tl-shadow-2);
+  font-size: 13px;
+  pointer-events: all;
+}
+
+.column-editor-row {
+  display: grid;
+  grid-template-columns: 1fr 92px 26px 26px 26px;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.column-editor input,
+.column-editor button {
+  box-sizing: border-box;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid rgb(128 128 128 / 0.35);
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.column-editor button {
+  padding: 0;
+  cursor: pointer;
+}
+
+.column-editor button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.column-editor .column-editor-title {
+  width: 100%;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.column-editor .column-editor-add {
+  width: 100%;
+  margin-top: 4px;
+}
