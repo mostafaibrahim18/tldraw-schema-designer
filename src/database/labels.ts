@@ -5,7 +5,7 @@ import { getLinkedRow } from './records'
 
 const NAME_COLUMNS = ['name', 'title', 'city', 'number', 'tail']
 
-/** What a person would call this row: "London", not 6. */
+/** What a person would call this row: "London", not 4. */
 export function getRowName(row: Row | null | undefined) {
   const column = row && NAME_COLUMNS.find((name) => typeof row[name] === 'string')
   return column ? String(row[column]) : null
