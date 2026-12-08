@@ -73,6 +73,21 @@ test('deleting a table removes its lines', () => {
   expect(getLines()).toHaveLength(0)
 })
 
+test('a locked line still goes when its column or table does', () => {
+  const lock = () => editor.updateShape({ id: getLines()[0].id, type: 'relationship', isLocked: true })
+  lock()
+  const { id, props } = getTable(editor, 'posts')
+  const columns = props.columns.filter(({ name }) => name !== 'author_id')
+  editor.markHistoryStoppingPoint()
+  editor.updateShape({ id, type: 'table', props: { columns } })
+  expect(getLines()).toHaveLength(0)
+
+  editor.undo()
+  expect(getLines()).toHaveLength(1)
+  editor.deleteShape(getTable(editor, 'users').id)
+  expect(getLines()).toHaveLength(0)
+})
+
 test('copies are never left half attached', () => {
   editor.duplicateShapes([getTable(editor, 'posts').id])
   expect(getLines()).toHaveLength(1)

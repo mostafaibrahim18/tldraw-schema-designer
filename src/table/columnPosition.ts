@@ -1,7 +1,7 @@
 import type { Column } from '../model/schema'
 
-export const HEADER_HEIGHT = 36
-export const ROW_HEIGHT = 28
+export const HEADER_HEIGHT = 44
+export const ROW_HEIGHT = 32
 
 export type Side = 'left' | 'right'
 

@@ -1,14 +1,16 @@
 import { createTLStore, defaultBindingUtils, defaultShapeUtils, Editor } from 'tldraw'
 import type { ColumnRef, Schema } from '../src/model/schema'
+import { RouteMapShapeUtil } from '../src/map/RouteMapShapeUtil'
 import { registerColumnCleanup } from '../src/relationship/cleanup'
 import { ColumnBindingUtil } from '../src/relationship/ColumnBindingUtil'
 import { RelationshipShapeUtil } from '../src/relationship/RelationshipShapeUtil'
 import { RelationshipTool } from '../src/relationship/RelationshipTool'
+import { registerTableNames } from '../src/table/copies'
 import { TableShapeUtil } from '../src/table/TableShapeUtil'
 
 /** A real tldraw editor without the UI. */
 export function createEditor() {
-  const shapeUtils = [...defaultShapeUtils, TableShapeUtil, RelationshipShapeUtil]
+  const shapeUtils = [...defaultShapeUtils, TableShapeUtil, RelationshipShapeUtil, RouteMapShapeUtil]
   const bindingUtils = [...defaultBindingUtils, ColumnBindingUtil]
   const container = document.body.appendChild(document.createElement('div'))
   const editor = new Editor({
@@ -19,6 +21,7 @@ export function createEditor() {
     getContainer: () => container,
   })
   registerColumnCleanup(editor)
+  registerTableNames(editor)
   return editor
 }
 

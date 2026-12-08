@@ -1,7 +1,7 @@
 import type { Editor } from 'tldraw'
 
 /**
- * Removing a column changes a table, it doesn't delete one, so no delete hook runs.
+ * Removing a column changes a table, it doesn't delete one, so no binding hook runs.
  * This side effect finds lines that point at a column that's gone and removes them.
  */
 export function registerColumnCleanup(editor: Editor) {
@@ -13,6 +13,13 @@ export function registerColumnCleanup(editor: Editor) {
     const orphans = editor
       .getBindingsToShape(after.id, 'column')
       .filter((binding) => !columnIds.has(binding.props.columnId))
-    editor.deleteShapes(orphans.map((binding) => binding.fromId))
+    if (orphans.length === 0) return
+
+    // A map can stay without its column. A line can't, even if someone locked it.
+    const lineIds = orphans
+      .map((binding) => binding.fromId)
+      .filter((id) => editor.getShape(id)?.type === 'relationship')
+    editor.run(() => editor.deleteShapes(lineIds), { ignoreShapeLock: true })
+    editor.deleteBindings(orphans)
   })
 }

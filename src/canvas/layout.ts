@@ -2,7 +2,8 @@ import dagre from '@dagrejs/dagre'
 import type { Schema, Table } from '../model/schema'
 import { getTableHeight } from '../table/columnPosition'
 
-const GAP = 60
+const GAP = 56
+const MAX_STACKED = 2
 
 interface Placement {
   x: number
@@ -15,10 +16,12 @@ export function layoutSchema({ tables, foreignKeys }: Schema) {
   const placements = new Map<string, Placement>()
   const links = foreignKeys.filter(({ from, to }) => from.tableId !== to.tableId)
   const linkedIds = new Set(links.flatMap(({ from, to }) => [from.tableId, to.tableId]))
+  const unlinked = tables.filter((table) => !linkedIds.has(table.id))
+  if (unlinked.length <= MAX_STACKED) unlinked.forEach((table) => linkedIds.add(table.id))
 
   const graph = new dagre.graphlib.Graph()
   // A wide edgesep leaves room for lines that skip past a column of tables.
-  graph.setGraph({ rankdir: 'LR', nodesep: GAP, edgesep: 100, ranksep: 140 })
+  graph.setGraph({ rankdir: 'LR', nodesep: GAP, edgesep: 100, ranksep: 90 })
   graph.setDefaultEdgeLabel(() => ({}))
   for (const table of tables) {
     if (linkedIds.has(table.id)) {
@@ -36,7 +39,8 @@ export function layoutSchema({ tables, foreignKeys }: Schema) {
     bottom = Math.max(bottom, y + height / 2 + GAP * 2)
   }
 
-  // Tables with no relationships go in rows underneath, or dagre would stack them in one tall column.
+  // One or two tables with no relationships can go in the first column. More than that would make it
+  // too tall, so they go in rows underneath.
   const loose = tables.filter((table) => !linkedIds.has(table.id))
   const perRow = Math.ceil(Math.sqrt(loose.length))
   for (let i = 0; i < loose.length; i += perRow) {
@@ -55,6 +59,6 @@ export function layoutSchema({ tables, foreignKeys }: Schema) {
 
 /** A rough text measurement, good enough to stop long column names from being cut off. */
 function getTableWidth({ name, columns }: Table) {
-  const rows = columns.map((column) => 88 + column.name.length * 7.5 + column.type.length * 7)
-  return Math.ceil(Math.min(420, Math.max(220, name.length * 9 + 24, ...rows)))
+  const rows = columns.map((column) => 72 + column.name.length * 7.5 + column.type.length * 7)
+  return Math.ceil(Math.min(420, Math.max(258, name.length * 9 + 130, ...rows)))
 }

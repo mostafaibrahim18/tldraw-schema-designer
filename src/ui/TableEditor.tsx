@@ -1,32 +1,9 @@
-import { DefaultStylePanel, uniqueId, useEditor, useValue, type TLUiStylePanelProps } from 'tldraw'
+import { uniqueId, type Editor } from 'tldraw'
 import { getFreeName, type Column } from '../model/schema'
 import type { TableShape } from '../table/TableShapeUtil'
 
-/** Takes the style panel's place while a single table is selected. */
-export function ColumnEditor(props: TLUiStylePanelProps) {
-  const editor = useEditor()
-  const table = useValue(
-    'selected table',
-    () => {
-      const shape = editor.getOnlySelectedShape()
-      return shape && editor.isShapeOfType(shape, 'table') ? shape : null
-    },
-    [editor]
-  )
-  // With nothing selected, the panel would only cover up part of the schema.
-  const isIdle = useValue(
-    'nothing to style',
-    () => editor.isInAny('select', 'relationship') && editor.getSelectedShapeIds().length === 0,
-    [editor]
-  )
-
-  if (isIdle) return null
-  if (!table) return <DefaultStylePanel {...props} />
-  return <TableEditor key={table.id} table={table} />
-}
-
-function TableEditor({ table }: { table: TableShape }) {
-  const editor = useEditor()
+/** Rename, retype, reorder, add and delete columns. Every edit goes through tldraw, so undo works. */
+export function TableEditor({ editor, table }: { editor: Editor; table: TableShape }) {
   const { name, columns } = table.props
 
   // One undo step per field you edit, not one per keystroke.
@@ -66,16 +43,16 @@ function TableEditor({ table }: { table: TableShape }) {
   }
 
   return (
-    <div className="column-editor">
+    <div className="table-editor">
       <input
-        className="column-editor-title"
+        className="table-editor-title"
         aria-label="Table name"
         value={name}
         onFocus={startEdit}
         onChange={(event) => update({ name: event.target.value })}
       />
       {columns.map((column, index) => (
-        <div key={column.id} className="column-editor-row">
+        <div key={column.id} className="table-editor-row">
           <input
             aria-label={`Name of ${column.name}`}
             value={column.name}
@@ -93,23 +70,31 @@ function TableEditor({ table }: { table: TableShape }) {
             disabled={index === 0}
             onClick={() => moveColumn(index, index - 1)}
           >
-            ↑
+            <Icon d="M 8 12.5 V 4 M 4.5 7.5 L 8 4 L 11.5 7.5" />
           </button>
           <button
             aria-label={`Move ${column.name} down`}
             disabled={index === columns.length - 1}
             onClick={() => moveColumn(index, index + 1)}
           >
-            ↓
+            <Icon d="M 8 3.5 V 12 M 4.5 8.5 L 8 12 L 11.5 8.5" />
           </button>
           <button aria-label={`Delete ${column.name}`} onClick={() => deleteColumn(column.id)}>
-            ×
+            <Icon d="M 4.5 4.5 L 11.5 11.5 M 11.5 4.5 L 4.5 11.5" />
           </button>
         </div>
       ))}
-      <button className="column-editor-add" onClick={addColumn}>
+      <button className="table-editor-add" onClick={addColumn}>
         Add column
       </button>
     </div>
+  )
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
+      <path d={d} />
+    </svg>
   )
 }

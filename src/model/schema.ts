@@ -36,10 +36,12 @@ export interface Schema {
 
 /** Postgres only lets a foreign key point at a key column of a compatible type. */
 export function canReference(from: Column, target: Column, targetColumns: Column[]) {
-  // One half of a two-column primary key isn't unique on its own.
-  const isOnlyPrimaryKey =
-    target.primaryKey && targetColumns.filter((column) => column.primaryKey).length === 1
-  return (isOnlyPrimaryKey || target.unique) && getTypeFamily(from) === getTypeFamily(target)
+  return isUnique(target, targetColumns) && getTypeFamily(from) === getTypeFamily(target)
+}
+
+/** One half of a two-column primary key isn't unique on its own. */
+export function isUnique(column: Column, columns: Column[]) {
+  return column.unique || (column.primaryKey && columns.filter((other) => other.primaryKey).length === 1)
 }
 
 /** Foreign keys that Postgres may reject, for example after a column's type was changed. */

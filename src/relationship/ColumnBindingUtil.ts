@@ -1,7 +1,6 @@
 import {
   BindingUtil,
   T,
-  type BindingOnShapeDeleteOptions,
   type BindingOnShapeIsolateOptions,
   type Editor,
   type RecordProps,
@@ -31,19 +30,9 @@ export class ColumnBindingUtil extends BindingUtil<ColumnBinding> {
     return {}
   }
 
-  // The table is being deleted, so its relationships go with it.
-  override onBeforeDeleteToShape({ binding }: BindingOnShapeDeleteOptions<ColumnBinding>) {
-    this.editor.deleteShapes([binding.fromId])
-  }
-
-  // A table is being copied without the line, or a line without its table.
-  // Either way, drop the line from the copy so it's never left half attached.
-  override onBeforeIsolateToShape({ binding }: BindingOnShapeIsolateOptions<ColumnBinding>) {
-    this.editor.deleteShapes([binding.fromId])
-  }
-
+  // One hook covers two cases: the table is being deleted, or the line is being copied without it.
   override onBeforeIsolateFromShape({ binding }: BindingOnShapeIsolateOptions<ColumnBinding>) {
-    this.editor.deleteShapes([binding.fromId])
+    this.editor.run(() => this.editor.deleteShapes([binding.fromId]), { ignoreShapeLock: true })
   }
 }
 
